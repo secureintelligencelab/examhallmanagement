@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Exam Hall Management System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh; color: #333;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .header {
+      text-align: center;
+      background: rgba(255,255,255,0.95);
+      padding: 20px; border-radius: 15px; margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .header h1 { color: #2c3e50; font-size: 2.5rem; margin-bottom: 10px; }
+    .clock-section {
+      background: rgba(255,255,255,0.95);
+      padding: 30px; border-radius: 15px; margin-bottom: 20px;
+      text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .clock {
+      font-size: 4rem; font-weight: bold; color: #2c3e50;
+      margin-bottom: 15px; font-family: 'Courier New', monospace;
+    }
+    .date {
+      font-size: 1.5rem; color: #7f8c8d; margin-bottom: 20px;
+    }
+    .controls {
+      display: flex; gap: 15px; justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 24px; border: none; border-radius: 8px;
+      cursor: pointer; font-size: 1rem; font-weight: bold;
+      transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #27ae60, #229954);
+      color: white;
+    }
+    .btn-warning {
+      background: linear-gradient(135deg, #f39c12, #e67e22);
+      color: white;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: white;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px; margin-bottom: 20px;
+    }
+    .panel {
+      background: rgba(255,255,255,0.95);
+      padding: 25px; border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .panel h2 {
+      color: #2c3e50; margin-bottom: 20px;
+      font-size: 1.8rem;
+      border-bottom: 3px solid #3498db;
+      padding-bottom: 10px;
+    }
+    .course-list {
+      max-height: 300px; overflow-y: auto;
+    }
+    .course-item {
+      background: #f8f9fa; border: 2px solid #e9ecef;
+      border-radius: 10px; padding: 15px; margin-bottom: 15px;
+      display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    .course-info { flex-grow: 1; }
+    .course-name {
+      font-weight: bold; font-size: 1.2rem; color: #2c3e50;
+    }
+    .course-password span {
+      color: #e74c3c; font-size: 1.1rem;
+      font-family: 'Courier New', monospace;
+      margin-left: 5px;
+    }
+    .course-actions { display: flex; gap: 10px; }
+    .btn-small {
+      padding: 6px 12px; font-size: 0.9rem;
+    }
+    .rules-section {
+      background: rgba(255,255,255,0.95);
+      padding: 25px; border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .rules-container {
+      height: 200px; overflow: hidden;
+      border: 2px solid #3498db;
+      border-radius: 10px; background: #f8f9fa;
+      position: relative;
+    }
+    .rules-scroll {
+      animation: scroll 20s linear infinite;
+      padding: 20px; white-space: nowrap;
+    }
+    @keyframes scroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .form-group { margin-bottom: 15px; }
+    .form-group label {
+      display: block; margin-bottom: 5px;
+      font-weight: bold; color: #2c3e50;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%; padding: 12px;
+      border: 2px solid #bdc3c7; border-radius: 8px;
+      font-size: 1rem; transition: border-color 0.3s ease;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none; border-color: #3498db;
+    }
+    .modal {
+      display: none; position: fixed; z-index: 1000;
+      left: 0; top: 0; width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      background: white; margin: 5% auto;
+      padding: 30px; border-radius: 15px;
+      width: 90%; max-width: 500px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 20px;
+      padding-bottom: 15px; border-bottom: 2px solid #ecf0f1;
+    }
+    .close {
+      color: #aaa; font-size: 28px; font-weight: bold;
+      cursor: pointer; transition: color 0.3s ease;
+    }
+    .close:hover { color: #e74c3c; }
+    .status {
+      text-align: center; padding: 15px;
+      margin: 10px 0; border-radius: 8px;
+      font-weight: bold;
+    }
+    .status.active {
+      background: #d4edda; color: #155724;
+      border: 2px solid #c3e6cb;
+    }
+    .status.inactive {
+      background: #f8d7da; color: #721c24;
+      border: 2px solid #f5c6cb;
+    }
+    .btn-eye {
+      background: none; border: none;
+      font-size: 1.2rem; cursor: pointer;
+      margin-left: 10px; padding: 2px 6px;
+      border-radius: 4px; transition: background-color 0.3s ease;
+    }
+    .btn-eye:hover {
+      background-color: rgba(52,152,219,0.1);
+    }
+    .password-controls {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 15px;
+      padding: 10px; background: #f8f9fa;
+      border-radius: 8px;
+    }
+    .password-controls span {
+      font-weight: bold; color: #2c3e50;
+    }
+    @media (max-width: 768px) {
+      .main-content { grid-template-columns: 1fr; }
+      .clock { font-size: 2.5rem; }
+      .controls { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎓 Exam Hall Management System</h1>
+      <p>Monitor time, manage courses, and display exam rules</p>
+    </div>
+
+    <div class="clock-section">
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="date" id="date"></div>
+      <div class="controls">
+        <button class="btn btn-primary" onclick="toggleTimeAnnouncement()">
+          <span id="announceStatus">Start Time Announcements</span>
+        </button>
+        <button class="btn btn-success" onclick="announceTime()">
+          Announce Time Now
+        </button>
+        <button class="btn btn-warning" onclick="toggleRulesReading()">
+          <span id="rulesReadStatus">Start Rules Reading</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="panel">
+        <h2>🎯 Course Passwords</h2>
+        <div id="statusDisplay" class="status inactive">
+          Time Announcements: OFF | Rules Reading: OFF
+        </div>
+        <div class="password-controls">
+          <span>Password Visibility:</span>
+          <button id="togglePasswordsBtn"
+                  class="btn btn-primary btn-small"
+                  onclick="toggleAllPasswords()">
+            🙈 Hide All Passwords
+          </button>
+        </div>
+        <div class="course-list" id="courseList">
+          <!-- Courses get injected here -->
+        </div>
+        <div style="text-align:center; margin-top:20px;">
+          <button class="btn btn-success" onclick="openCourseModal()">
+            Add Course
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>⚙️ System Controls</h2>
+        <div style="text-align:center;">
+          <button class="btn btn-primary" onclick="exportData()" style="margin:10px;">
+            Export Data
+          </button>
+          <button class="btn btn-warning" onclick="importData()" style="margin:10px;">
+            Import Data
+          </button>
+          <button class="btn btn-danger" onclick="clearAllData()" style="margin:10px;">
+            Clear All Data
+          </button>
+          <input type="file" id="importFile" accept=".json" style="display:none"
+                 onchange="handleImport(event)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="rules-section">
+      <h2>📋 Exam Rules</h2>
+      <div class="rules-container">
+        <div class="rules-scroll" id="rulesDisplay">
+          No mobile phones allowed • Maintain silence • No cheating • Raise hand for assistance • Submit papers before time expires
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:15px;">
+        <button class="btn btn-primary" onclick="openRulesModal()">
+          Edit Rules
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Modal -->
+  <div id="courseModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="courseModalTitle">Add Course</h2>
+        <span class="close" onclick="closeCourseModal()">&times;</span>
+      </div>
+      <form id="courseForm">
+        <div class="form-group">
+          <label for="courseName">Course Name:</label>
+          <input type="text" id="courseName" required />
+        </div>
+        <div class="form-group">
+          <label for="coursePassword">Password:</label>
+          <input type="text" id="coursePassword" required />
+        </div>
+        <div style="text-align:center; margin-top:20px;">
+          <button type="submit" class="btn btn-success">Save Course</button>
+          <button type="button" class="btn btn-danger" onclick="closeCourseModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Exam Rules</h2>
+        <span class="close" onclick="closeRulesModal()">&times;</span>
+      </div>
+      <form id="rulesForm">
+        <div class="form-group">
+          <label for="rulesText">Rules (separate with • symbol):</label>
+          <textarea id="rulesText" rows="6"
+                    placeholder="Enter exam rules separated by • symbol"></textarea>
+        </div>
+        <div style="text-align:center; margin-top:20px;">
+          <button type="submit" class="btn btn-success">Save Rules</button>
+          <button type="button" class="btn btn-danger"
+                  onclick="closeRulesModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    //── State ─────────────────────────────────────────────────────────
+    let courses = [];
+    let rules = "No mobile phones allowed • Maintain silence • No cheating • Raise hand for assistance • Submit papers before time expires";
+    let timeAnnouncementActive = false;
+    let rulesReadingActive = false;
+    let timeAnnouncementInterval = null;
+    let currentEditingCourse = null;
+    let passwordsVisible = true;
+
+    //── Initialization ────────────────────────────────────────────────
+    window.addEventListener('load', init);
+
+    function init() {
+      loadData();
+      updateClock();
+      setInterval(updateClock, 1000);
+      displayCourses();
+      updateRulesDisplay();
+      updateStatus();
+
+      // Buttons initial text
+      document.getElementById('announceStatus').textContent =
+        timeAnnouncementActive ? 'Stop Time Announcements' : 'Start Time Announcements';
+      document.getElementById('rulesReadStatus').textContent =
+        rulesReadingActive ? 'Stop Rules Reading' : 'Start Rules Reading';
+      const toggleBtn = document.getElementById('togglePasswordsBtn');
+      if (toggleBtn) {
+        toggleBtn.textContent = passwordsVisible
+          ? '🙈 Hide All Passwords'
+          : '👁️ Show All Passwords';
+      }
+
+      // Form handlers
+      document.getElementById('courseForm')
+              .addEventListener('submit', handleCourseFormSubmit);
+      document.getElementById('rulesForm')
+              .addEventListener('submit', handleRulesFormSubmit);
+
+      // Click-outside to close modals
+      window.addEventListener('click', (e) => {
+        const cm = document.getElementById('courseModal');
+        const rm = document.getElementById('rulesModal');
+        if (e.target === cm) closeCourseModal();
+        if (e.target === rm) closeRulesModal();
+      });
+    }
+
+    //── Clock & Date ─────────────────────────────────────────────────
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        now.toLocaleTimeString('en-US', { hour12: false });
+      document.getElementById('date').textContent =
+        now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+    }
+
+    //── Time Announcements ─────────────────────────────────────────────
+    function toggleTimeAnnouncement() {
+      timeAnnouncementActive = !timeAnnouncementActive;
+      document.getElementById('announceStatus').textContent =
+        timeAnnouncementActive ? 'Stop Time Announcements' : 'Start Time Announcements';
+
+      if (timeAnnouncementActive) {
+        announceTime();
+        timeAnnouncementInterval = setInterval(announceTime, 30 * 60 * 1000);
+      } else {
+        clearInterval(timeAnnouncementInterval);
+      }
+      updateStatus();
+    }
+
+    function announceTime() {
+      const now = new Date().toLocaleTimeString('en-US', { hour12: true });
+      const utter = new SpeechSynthesisUtterance(`Current time is ${now}`);
+      utter.rate = 0.8; utter.volume = 1;
+      if (speechSynthesis) speechSynthesis.speak(utter);
+      else alert(`Current time is ${now}`);
+    }
+
+    //── Rules Reading ─────────────────────────────────────────────────
+    function toggleRulesReading() {
+      rulesReadingActive = !rulesReadingActive;
+      document.getElementById('rulesReadStatus').textContent =
+        rulesReadingActive ? 'Stop Rules Reading' : 'Start Rules Reading';
+
+      if (rulesReadingActive) readRules();
+      updateStatus();
+    }
+
+    function readRules() {
+      if (!rulesReadingActive) return;
+      const text = `Exam rules: ${rules.replace(/•/g, '. ')}`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 0.7; utter.volume = 1;
+      if (speechSynthesis) speechSynthesis.speak(utter);
+      else alert(text);
+    }
+
+    //── Display & Status ──────────────────────────────────────────────
+    function updateRulesDisplay() {
+      document.getElementById('rulesDisplay').textContent = rules;
+    }
+
+    function updateStatus() {
+      const el = document.getElementById('statusDisplay');
+      const t = timeAnnouncementActive ? 'ON' : 'OFF';
+      const r = rulesReadingActive ? 'ON' : 'OFF';
+      el.textContent = `Time Announcements: ${t} | Rules Reading: ${r}`;
+      el.className = `status ${(timeAnnouncementActive||rulesReadingActive)?'active':'inactive'}`;
+    }
+
+    //── Course Management ─────────────────────────────────────────────
+    function displayCourses() {
+      const list = document.getElementById('courseList');
+      if (!courses.length) {
+        list.innerHTML = `<p style="text-align:center;color:#7f8c8d;font-style:italic;">
+                            No courses added yet
+                          </p>`;
+        return;
+      }
+      list.innerHTML = courses.map((c,i) => {
+        const pwd = passwordsVisible ? c.password : '••••••••';
+        const icon = passwordsVisible ? '🙈' : '👁️';
+        const tip  = passwordsVisible ? 'Hide password' : 'Show password';
+        return `
+          <div class="course-item">
+            <div class="course-info">
+              <div class="course-name">${c.name}</div>
+              <div class="course-password">
+                Password:<span id="password-${i}">${pwd}</span>
+                <button class="btn-eye"
+                        onclick="toggleIndividualPassword(${i})"
+                        title="${tip}">
+                  ${icon}
+                </button>
+              </div>
+            </div>
+            <div class="course-actions">
+              <button class="btn btn-primary btn-small"
+                      onclick="editCourse(${i})">
+                Edit
+              </button>
+              <button class="btn btn-danger btn-small"
+                      onclick="deleteCourse(${i})">
+                Delete
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openCourseModal(idx=null) {
+      currentEditingCourse = idx;
+      const m = document.getElementById('courseModal'),
+            t = document.getElementById('courseModalTitle'),
+            n = document.getElementById('courseName'),
+            p = document.getElementById('coursePassword');
+      if (idx!==null) {
+        t.textContent='Edit Course';
+        n.value=courses[idx].name;
+        p.value=courses[idx].password;
+      } else {
+        t.textContent='Add Course';
+        n.value=''; p.value='';
+      }
+      m.style.display='block';
+    }
+    function closeCourseModal() {
+      document.getElementById('courseModal').style.display='none';
+      currentEditingCourse = null;
+    }
+    function editCourse(i) { openCourseModal(i); }
+    function deleteCourse(i) {
+      if (!confirm('Delete this course?')) return;
+      courses.splice(i,1);
+      saveData(); displayCourses();
+    }
+
+    function toggleAllPasswords() {
+      passwordsVisible = !passwordsVisible;
+      const btn = document.getElementById('togglePasswordsBtn');
+      btn.textContent = passwordsVisible
+        ? '🙈 Hide All Passwords' : '👁️ Show All Passwords';
+      displayCourses();
+      saveData();
+    }
+
+    function toggleIndividualPassword(i) {
+      const span = document.getElementById(`password-${i}`),
+            btn  = span.nextElementSibling;
+      if (span.textContent.includes('••••')) {
+        span.textContent = courses[i].password;
+        btn.textContent  = '🙈';
+        btn.title        = 'Hide password';
+      } else {
+        span.textContent = '••••••••';
+        btn.textContent  = '👁️';
+        btn.title        = 'Show password';
+      }
+    }
+
+    //── Course Form Handling ──────────────────────────────────────────
+    function handleCourseFormSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('courseName').value.trim(),
+            pwd  = document.getElementById('coursePassword').value.trim();
+      if (!name||!pwd) { alert('Fill in both fields'); return; }
+      if (currentEditingCourse!==null) {
+        courses[currentEditingCourse] = {name,pwd};
+      } else {
+        courses.push({name,password:pwd});
+      }
+      saveData(); displayCourses(); closeCourseModal();
+    }
+
+    //── Rules Modal ──────────────────────────────────────────────────
+    function openRulesModal() {
+      document.getElementById('rulesModal').style.display='block';
+      document.getElementById('rulesText').value = rules;
+    }
+    function closeRulesModal() {
+      document.getElementById('rulesModal').style.display='none';
+    }
+    function handleRulesFormSubmit(e) {
+      e.preventDefault();
+      const txt = document.getElementById('rulesText').value.trim();
+      if (!txt) return;
+      rules = txt;
+      updateRulesDisplay();
+      saveData();
+      closeRulesModal();
+    }
+
+    //── Data Persistence ─────────────────────────────────────────────
+    function saveData() {
+      localStorage.setItem('examHallData',
+        JSON.stringify({courses,rules,passwordsVisible})
+      );
+    }
+    function loadData() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('examHallData'));
+        if (stored) {
+          courses = stored.courses || [];
+          rules   = stored.rules   || rules;
+          passwordsVisible = stored.passwordsVisible ?? true;
+        }
+      } catch {}
+    }
+
+    //── Import / Export / Clear ─────────────────────────────────────
+    function exportData() {
+      const blob = new Blob(
+        [JSON.stringify({courses,rules,passwordsVisible,exported:new Date()},null,2)],
+        {type:'application/json'}
+      );
+      const url = URL.createObjectURL(blob);
+      const a   = document.createElement('a');
+      a.href = url; a.download = 'exam-hall-data.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importData() {
+      document.getElementById('importFile').click();
+    }
+    function handleImport(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const d = JSON.parse(reader.result);
+          courses = d.courses || [];
+          rules   = d.rules   || rules;
+          saveData(); displayCourses(); updateRulesDisplay();
+          alert('Data imported OK');
+        } catch {
+          alert('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    }
+    function clearAllData() {
+      if (!confirm('Clear ALL data?')) return;
+      courses = []; rules = "No mobile phones allowed • Maintain silence • No cheating • Raise hand for assistance • Submit papers before time expires";
+      passwordsVisible = true;
+      saveData(); displayCourses(); updateRulesDisplay();
+      document.getElementById('togglePasswordsBtn').textContent = '🙈 Hide All Passwords';
+      alert('All data cleared');
+    }
+  </script>
+</body>
+</html>
